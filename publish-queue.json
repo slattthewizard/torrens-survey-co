@@ -171,7 +171,8 @@
   },
   {
     "draft": "drafts/deposited-plan-sa-2026-11-23.md",
-    "published": false
+    "published": true,
+    "publishedAt": "2026-12-03T16:56:42.043751Z"
   },
   {
     "draft": "drafts/fence-not-on-boundary-sa-2026-11-23.md",
