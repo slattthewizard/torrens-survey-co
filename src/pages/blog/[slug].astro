@@ -24,6 +24,23 @@ const title = post.data.metaTitle ?? post.data.title;
 const navTitle = post.data.navTitle ?? post.data.title;
 const faq = post.data.faq ?? [];
 
+// Related guides: same tag first (newest first), topped up with the newest other posts.
+const allPosts = (await getCollection('blog')).filter(p => p.slug !== post.slug)
+  .sort((a, b) => b.data.publishedDate.localeCompare(a.data.publishedDate));
+const sameTag = allPosts.filter(p => post.data.tag && p.data.tag === post.data.tag);
+const related = [...sameTag, ...allPosts.filter(p => !sameTag.includes(p))].slice(0, 4);
+const serviceByTag: Record<string, { href: string; label: string }> = {
+  'Boundaries & Fences': { href: '/boundary-surveys/', label: 'Boundary surveys in Adelaide' },
+  'Survey Guides': { href: '/boundary-surveys/', label: 'Boundary surveys in Adelaide' },
+  'Choosing a Surveyor': { href: '/boundary-surveys/', label: 'Boundary surveys in Adelaide' },
+  'Subdivision': { href: '/land-division-surveys/', label: 'Land division surveys in Adelaide' },
+  'Costs & Fees': { href: '/land-surveying-cost-adelaide/', label: 'Land surveying cost in Adelaide' },
+  'Building & Development': { href: '/feature-and-level-surveys/', label: 'Feature and level (contour) surveys in Adelaide' },
+  'Titles & Records': { href: '/identification-surveys/', label: 'Identification surveys in Adelaide' },
+  'Adelaide Surveying': { href: '/boundary-surveys/', label: 'Boundary surveys in Adelaide' },
+};
+const service = serviceByTag[post.data.tag ?? ''] ?? serviceByTag['Survey Guides'];
+
 const breadcrumbSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
@@ -165,6 +182,15 @@ const faqSchema = faq.length > 0 ? JSON.stringify({
 
       <div class="article-content">
         <Content />
+        <div style="margin-top:48px;padding:28px;background:#F4F1EA;border:1px solid #E4DFD4;border-radius:8px;">
+          <h2 style="margin-top:0;font-size:22px;">Related guides</h2>
+          <ul style="list-style:none;padding:0;margin:0 0 16px;">
+            {related.map(r => (
+              <li style="margin-bottom:10px;"><a href={`/blog/${r.slug}/`}>{r.data.metaTitle ?? r.data.title}</a></li>
+            ))}
+          </ul>
+          <p style="margin:0;">Ready to scope the job? See <a href={service.href}>{service.label}</a>.</p>
+        </div>
       </div>
 
       <aside>
