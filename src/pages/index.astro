@@ -333,7 +333,7 @@ import Layout from '../layouts/Layout.astro';
     })
     .then(function(r){ return r.json().then(function(d){ return {ok: r.ok, data: d}; }); })
     .then(function(res){
-      if (res.ok) { form.style.display = 'none'; success.style.display = 'block'; }
+      if (res.ok) { form.style.display = 'none'; success.style.display = 'block'; if (typeof gtag === 'function') gtag('event', 'form_submit', { form_name: 'estimate_request', page_path: location.pathname }); }
       else {
         errBox.textContent = 'Something went wrong. Please try again or call us directly.';
         errBox.style.display = 'block';
